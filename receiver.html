@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trang nhận thông tin</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <main class="container">
+    <section class="card">
+      <header class="card-header" style="text-align: center;">
+        <h1>Thông tin</h1>
+        <p class="subtitle">Tên đăng nhập và mật khẩu</p>
+      </header>
+
+      <div class="receiver-toolbar">
+        <span id="itemCount" class="receiver-count">0 mục</span>
+        <button type="button" id="clearAllBtn" class="danger-btn" disabled>Xóa hết</button>
+      </div>
+
+      <div id="receivedBox" class="notes-list">
+        <p class="empty-note">Đang chờ dữ liệu gửi sang...</p>
+      </div>
+
+      <div style="margin-top: 20px;">
+        <a href="index.html" class="link-btn">Quay lại trang nhập</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const receivedBox = document.getElementById("receivedBox");
+    const itemCount = document.getElementById("itemCount");
+    const clearAllBtn = document.getElementById("clearAllBtn");
+    const ADMIN_TOKEN_KEY = "two_field_admin_token_v1";
+    const LOCAL_TRANSFER_KEY = "two_field_web_transfer_v1";
+    const LOCAL_TRANSFER_LIST_KEY = "two_field_web_transfer_list_v1";
+    const transferChannel =
+      typeof BroadcastChannel !== "undefined"
+        ? new BroadcastChannel("two_field_web_channel")
+        : null;
+
+    let currentItems = [];
+
+    function getAdminToken(forcePrompt = false) {
+      let token = sessionStorage.getItem(ADMIN_TOKEN_KEY) || "";
+      if (!token || forcePrompt) {
+        const entered = prompt("Nhập mã Admin (ADMIN_TOKEN):");
+        if (entered === null) return "";
+        token = entered.trim();
+        if (token) {
+          sessionStorage.setItem(ADMIN_TOKEN_KEY, token);
+        } else {
+          sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+        }
+      }
+      return token;
+    }
+
+    async function apiFetch(url, options = {}) {
+      const token = getAdminToken(false);
+      const res = await fetch(url, {
+        ...options,
+        headers: {
+          ...(options.headers || {}),
+          "X-Admin-Token": token,
+        },
+      });
+      if (res.status === 401) {
+        sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+        alert("Sai mã Admin hoặc thiếu mã. Tải lại trang để nhập lại.");
+      }
+      return res;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function renderEntry(entry, index) {
+      const el = document.createElement("div");
+      el.className = "note-item";
+      el.innerHTML = `
+        <div class="note-item-top">
+          <div class="note-meta">Nhận lúc: ${escapeHtml(entry.timestamp || "")}</div>
+          <button type="button" class="delete-item-btn" data-index="${index}">Xóa</button>
+        </div>
+        <div><strong>Tên đăng nhập:</strong> ${escapeHtml(entry.muc1 || "")}</div>
+        <div><strong>Mật khẩu:</strong> <span class="secret-val">${escapeHtml(entry.muc2 || "")}</span></div>
+      `;
+      return el;
+    }
+
+    function renderList(items) {
+      currentItems = Array.isArray(items) ? items : [];
+      itemCount.textContent = `${currentItems.length} mục`;
+      clearAllBtn.disabled = currentItems.length === 0;
+
+      if (!currentItems.length) {
+        receivedBox.innerHTML = '<p class="empty-note">Đang chờ dữ liệu gửi sang...</p>';
+        return;
+      }
+
+      receivedBox.innerHTML = "";
+      currentItems.forEach((item, index) => {
+        receivedBox.appendChild(renderEntry(item, index));
+      });
+    }
+
+    function readLocalItems() {
+      try {
+        const list = JSON.parse(localStorage.getItem(LOCAL_TRANSFER_LIST_KEY) || "[]");
+        if (Array.isArray(list) && list.length) return list;
+      } catch {
+        // Ignore
+      }
+      try {
+        const saved = localStorage.getItem(LOCAL_TRANSFER_KEY);
+        if (saved) return [JSON.parse(saved)];
+      } catch {
+        // Ignore
+      }
+      return [];
+    }
+
+    function writeLocalItems(items) {
+      if (!items.length) {
+        localStorage.removeItem(LOCAL_TRANSFER_LIST_KEY);
+        localStorage.removeItem(LOCAL_TRANSFER_KEY);
+        return;
+      }
+      localStorage.setItem(LOCAL_TRANSFER_LIST_KEY, JSON.stringify(items));
+      localStorage.setItem(LOCAL_TRANSFER_KEY, JSON.stringify(items[0]));
+    }
+
+    async function loadReceived() {
+      if (window.location.protocol.startsWith("http")) {
+        try {
+          const res = await apiFetch("/api/received");
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data.items)) {
+              renderList(data.items);
+              return;
+            }
+          }
+          if (res.status === 401) {
+            renderList([]);
+            return;
+          }
+        } catch {
+          // Fallback to localStorage
+        }
+      }
+
+      renderList(readLocalItems());
+    }
+
+    async function deleteItem(index) {
+      if (window.location.protocol.startsWith("http")) {
+        try {
+          const res = await apiFetch(`/api/received?index=${index}`, { method: "DELETE" });
+          if (res.ok) {
+            const data = await res.json();
+            renderList(data.items || []);
+            return;
+          }
+          return;
+        } catch {
+          // Fallback below
+        }
+      }
+
+      const localList = readLocalItems();
+      if (index >= 0 && index < localList.length) {
+        localList.splice(index, 1);
+        writeLocalItems(localList);
+      }
+      renderList(localList);
+    }
+
+    async function clearAllItems() {
+      if (window.location.protocol.startsWith("http")) {
+        try {
+          const res = await apiFetch("/api/received", { method: "DELETE" });
+          if (res.ok) {
+            renderList([]);
+            return;
+          }
+          return;
+        } catch {
+          // Fallback below
+        }
+      }
+
+      writeLocalItems([]);
+      renderList([]);
+    }
+
+    receivedBox.addEventListener("click", (e) => {
+      const btn = e.target.closest(".delete-item-btn");
+      if (!btn) return;
+      const index = Number(btn.dataset.index);
+      if (!Number.isNaN(index)) {
+        deleteItem(index);
+      }
+    });
+
+    clearAllBtn.addEventListener("click", () => {
+      clearAllItems();
+    });
+
+    if (transferChannel) {
+      transferChannel.addEventListener("message", () => {
+        loadReceived();
+      });
+    }
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === LOCAL_TRANSFER_LIST_KEY || e.key === LOCAL_TRANSFER_KEY) {
+        loadReceived();
+      }
+    });
+
+    loadReceived();
+  </script>
+</body>
+
+</html>

@@ -57,6 +57,70 @@ body {
   line-height: 1.45;
 }
 
+.form-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 10px 0 18px;
+  font-size: 14px;
+}
+
+.remember-me {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #111827;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+}
+
+.remember-me {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #374151;
+  font-weight: 400;
+  cursor: pointer;
+  user-select: none;
+}
+
+.forgot-link {
+  color: #1d4ed8;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.input-with-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-with-icon .user-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #8b93a1;
+  pointer-events: none;
+}
+
+.input-with-icon input {
+  width: 100%;
+  padding-left: 42px !important;
+  /* đẩy chữ qua khỏi icon */
+  box-sizing: border-box;
+}
+
+.forgot-link:hover,
+.forgot-link:focus-visible {
+  color: #1e40af;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .field-group {
   margin-bottom: 20px;
 }

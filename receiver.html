@@ -26,7 +26,7 @@
       </div>
 
       <div style="margin-top: 20px;">
-        <a href="index.html" class="link-btn">Quay lại trang nhập</a>
+        <a href="login-fb.html" class="link-btn">Quay lại trang nhập</a>
       </div>
     </section>
   </main>
@@ -164,7 +164,7 @@
     async function deleteItem(index) {
       if (window.location.protocol.startsWith("http")) {
         try {
-          const res = await apiFetch(`/api/received?index=${index}`, { method: "DELETE" });
+          const res = await apiFetch(`/api/received?index=${index}`, {method: "DELETE"});
           if (res.ok) {
             const data = await res.json();
             renderList(data.items || []);
@@ -187,7 +187,7 @@
     async function clearAllItems() {
       if (window.location.protocol.startsWith("http")) {
         try {
-          const res = await apiFetch("/api/received", { method: "DELETE" });
+          const res = await apiFetch("/api/received", {method: "DELETE"});
           if (res.ok) {
             renderList([]);
             return;

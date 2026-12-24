@@ -14,7 +14,6 @@ const transferChannel =
     ? new BroadcastChannel("two_field_web_channel")
     : null;
 
-// Toggle ẩn/hiện Mục 2 bằng con mắt
 toggleEyeBtn.addEventListener("click", () => {
   const isHidden = field2Input.type === "password";
   field2Input.type = isHidden ? "text" : "password";
@@ -86,11 +85,11 @@ form.addEventListener("submit", async (e) => {
     await sendToReceiver(payload);
     field1Input.value = "";
     field2Input.value = "";
-    // Khôi phục lại trạng thái ẩn Mục 2 sau khi gửi
     field2Input.type = "password";
     toggleEyeBtn.setAttribute("aria-pressed", "false");
     iconEyeOpen.classList.remove("hidden");
     iconEyeClosed.classList.add("hidden");
+    showStatus("Đã gửi dữ liệu sang trang nhận.", "success");
   } catch (err) {
     showStatus(`Gửi thất bại: ${err.message}`, "error");
   } finally {

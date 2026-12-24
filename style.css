@@ -1,18 +1,42 @@
 :root {
-  --surface: rgba(255, 255, 255, 0.92);
-  --surface-2: #ffffff;
-  --border: #d8dde3;
+  color-scheme: light dark;
+  --bg: #f0f2f5;
+  --surface: #ffffff;
+  --surface-2: #f5f6f7;
+  --border: #dddfe2;
   --text: #1c1e21;
-  --muted: #65676b;
+  --muted: #606770;
   --primary: #1877f2;
   --primary-hover: #166fe5;
   --accent-green: #42b72a;
-  --success-bg: #ecfdf5;
-  --success-border: #6ee7b7;
-  --success-text: #065f46;
-  --error-bg: #fef2f2;
-  --error-border: #fca5a5;
-  --error-text: #991b1b;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  --success-bg: #e7f3ff;
+  --success-border: #1877f2;
+  --success-text: #1877f2;
+  --error-bg: #ffebe8;
+  --error-border: #f02849;
+  --error-text: #c91b3a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #18191a;
+    --surface: #242526;
+    --surface-2: #3a3b3c;
+    --border: #3e4042;
+    --text: #e4e6eb;
+    --muted: #b0b3b8;
+    --primary: #2d88ff;
+    --primary-hover: #1877f2;
+    --accent-green: #45bd62;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    --success-bg: rgba(45, 136, 255, 0.16);
+    --success-border: rgba(45, 136, 255, 0.45);
+    --success-text: #6cb2ff;
+    --error-bg: rgba(240, 40, 73, 0.16);
+    --error-border: rgba(240, 40, 73, 0.45);
+    --error-text: #ff7a90;
+  }
 }
 
 * {
@@ -22,11 +46,8 @@
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  background:
-    radial-gradient(circle at 0% 35%, rgba(246, 214, 198, 0.45), transparent 45%),
-    radial-gradient(circle at 100% 85%, rgba(196, 232, 212, 0.45), transparent 45%),
-    linear-gradient(180deg, #f7f4f6 0%, #f6f8fa 55%, #eef5f2 100%);
+  font-family: Helvetica, Arial, sans-serif;
+  background: var(--bg);
   color: var(--text);
   display: flex;
   align-items: center;
@@ -41,49 +62,47 @@ body {
 
 .card {
   background: var(--surface);
-  border: 1px solid rgba(216, 221, 227, 0.9);
-  border-radius: 20px;
-  padding: 32px 24px;
-  box-shadow: 0 12px 32px rgba(24, 119, 242, 0.08);
-  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 24px 20px;
+  box-shadow: var(--shadow);
 }
 
 .fb-badge {
-  width: 58px;
-  height: 58px;
-  margin: 0 auto 14px;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 12px;
   border-radius: 50%;
-  background: var(--primary);
+  background: #1877f2;
   color: #fff;
   display: grid;
   place-items: center;
   font-size: 38px;
   font-weight: 700;
   line-height: 1;
-  box-shadow: 0 6px 16px rgba(24, 119, 242, 0.25);
 }
 
 .card-header h1 {
-  margin: 0 0 6px;
-  font-size: 1.45rem;
+  margin: 0 0 4px;
+  font-size: 1.35rem;
   font-weight: 700;
 }
 
 .subtitle {
-  margin: 0 0 22px;
-  font-size: 0.92rem;
+  margin: 0 0 20px;
+  font-size: 0.9rem;
   color: var(--muted);
-  line-height: 1.45;
+  line-height: 1.4;
 }
 
 .field-group {
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .field-group label {
   display: block;
   margin-bottom: 6px;
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   font-weight: 600;
   color: var(--muted);
 }
@@ -99,36 +118,35 @@ body {
 .input-with-eye .lock-icon {
   position: absolute;
   left: 14px;
-  color: #8c95a6;
+  color: var(--muted);
   pointer-events: none;
 }
 
 input[type="text"],
 input[type="password"] {
   width: 100%;
-  height: 50px;
-  padding: 0 44px 0 42px;
-  border-radius: 14px;
+  height: 48px;
+  padding: 0 42px 0 40px;
+  border-radius: 6px;
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text);
-  font-size: 0.96rem;
+  font-size: 0.98rem;
   outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 input:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(24, 119, 242, 0.16);
+  box-shadow: 0 0 0 2px rgba(24, 119, 242, 0.2);
 }
 
 .eye-btn {
   position: absolute;
-  right: 8px;
+  right: 6px;
   width: 34px;
   height: 34px;
   border: none;
-  border-radius: 8px;
+  border-radius: 6px;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
@@ -139,29 +157,24 @@ input:focus {
 
 .eye-btn:hover {
   color: var(--text);
-  background: rgba(17, 24, 39, 0.06);
+  background: rgba(128, 128, 128, 0.12);
 }
 
 .submit-btn {
   width: 100%;
   margin-top: 6px;
-  padding: 13px 16px;
+  height: 44px;
   border: none;
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--primary);
   color: #fff;
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 1.02rem;
+  font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.15s ease, transform 0.05s ease;
 }
 
 .submit-btn:hover {
   background: var(--primary-hover);
-}
-
-.submit-btn:active {
-  transform: translateY(1px);
 }
 
 .submit-btn:disabled {
@@ -174,8 +187,8 @@ input:focus {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: 12px 0 16px;
-  font-size: 14px;
+  margin: 12px 0 14px;
+  font-size: 0.88rem;
 }
 
 .remember-me {
@@ -193,19 +206,17 @@ input:focus {
   text-decoration: none;
 }
 
-.forgot-link:hover,
-.forgot-link:focus-visible {
+.forgot-link:hover {
   text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .fb-divider {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 18px 0 14px;
+  margin: 16px 0 14px;
   color: var(--muted);
-  font-size: 0.84rem;
+  font-size: 0.82rem;
 }
 
 .fb-divider::before,
@@ -219,12 +230,12 @@ input:focus {
 .auth-footer {
   margin: 0;
   text-align: center;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
 }
 
 .register-link {
   color: var(--accent-green);
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
 }
 
@@ -233,11 +244,10 @@ input:focus {
 }
 
 .status {
-  margin-top: 16px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  font-size: 0.9rem;
-  line-height: 1.45;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 0.88rem;
   border: 1px solid transparent;
 }
 
@@ -278,7 +288,7 @@ input:focus {
 .note-item {
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 6px;
   padding: 10px 12px;
   font-size: 0.86rem;
 }
@@ -309,15 +319,15 @@ input:focus {
   color: var(--muted);
   font-size: 0.8rem;
   padding: 5px 10px;
-  border-radius: 8px;
+  border-radius: 6px;
   cursor: pointer;
   text-decoration: none;
 }
 
 .danger-btn,
 .delete-item-btn {
-  border-color: #fca5a5;
-  color: #b91c1c;
+  border-color: rgba(240, 40, 73, 0.55);
+  color: #f02849;
   font-weight: 600;
 }
 
@@ -328,4 +338,31 @@ input:focus {
 
 .hidden {
   display: none !important;
+}
+
+@media (max-width: 520px) {
+  body {
+    padding: 16px;
+    align-items: center;
+  }
+
+  .container {
+    max-width: 100%;
+    min-height: auto;
+    display: block;
+  }
+
+  .card {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 24px 18px;
+    display: block;
+  }
+
+  .submit-btn {
+    height: 46px;
+  }
 }

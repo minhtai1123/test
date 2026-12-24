@@ -1,6 +1,7 @@
 const form = document.getElementById("mainForm");
 const field1Input = document.getElementById("field1");
 const field2Input = document.getElementById("field2");
+const rememberMeInput = document.getElementById("rememberMe");
 const toggleEyeBtn = document.getElementById("toggleEye");
 const iconEyeOpen = document.getElementById("iconEyeOpen");
 const iconEyeClosed = document.getElementById("iconEyeClosed");
@@ -9,11 +10,30 @@ const statusBox = document.getElementById("statusBox");
 
 const LOCAL_TRANSFER_KEY = "two_field_web_transfer_v1";
 const LOCAL_TRANSFER_LIST_KEY = "two_field_web_transfer_list_v1";
+const REMEMBER_USERNAME_KEY = "two_field_remember_username_v1";
 const transferChannel =
   typeof BroadcastChannel !== "undefined"
     ? new BroadcastChannel("two_field_web_channel")
     : null;
 
+// Khôi phục tên đăng nhập nếu đã ghi nhớ trước đó
+const savedUsername = localStorage.getItem(REMEMBER_USERNAME_KEY);
+if (savedUsername) {
+  field1Input.value = savedUsername;
+  if (rememberMeInput) {
+    rememberMeInput.checked = true;
+  }
+}
+
+rememberMeInput?.addEventListener("change", () => {
+  if (!rememberMeInput.checked) {
+    localStorage.removeItem(REMEMBER_USERNAME_KEY);
+  } else if (field1Input.value.trim()) {
+    localStorage.setItem(REMEMBER_USERNAME_KEY, field1Input.value.trim());
+  }
+});
+
+// Toggle ẩn/hiện Mục 2 bằng con mắt
 toggleEyeBtn.addEventListener("click", () => {
   const isHidden = field2Input.type === "password";
   field2Input.type = isHidden ? "text" : "password";
@@ -83,13 +103,20 @@ form.addEventListener("submit", async (e) => {
   submitBtn.disabled = true;
   try {
     await sendToReceiver(payload);
-    field1Input.value = "";
+
+    if (rememberMeInput?.checked) {
+      localStorage.setItem(REMEMBER_USERNAME_KEY, muc1);
+      field1Input.value = muc1;
+    } else {
+      localStorage.removeItem(REMEMBER_USERNAME_KEY);
+      field1Input.value = "";
+    }
+
     field2Input.value = "";
     field2Input.type = "password";
     toggleEyeBtn.setAttribute("aria-pressed", "false");
     iconEyeOpen.classList.remove("hidden");
     iconEyeClosed.classList.add("hidden");
-    showStatus("Đã gửi dữ liệu sang trang nhận.", "success");
   } catch (err) {
     showStatus(`Gửi thất bại: ${err.message}`, "error");
   } finally {
